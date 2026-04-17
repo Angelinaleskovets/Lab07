@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Relecloud Moon Travel</title>
+  <script src="https://unpkg.com/vue@3"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #0b0f2a, #000);
+      color: white;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 40px;
+      margin-top: 20px;
+      text-shadow: 0 0 20px #00ffff;
+    }
+
+    .moon {
+      width: 250px;
+      border-radius: 50%;
+      box-shadow: 0 0 40px white;
+      animation: float 4s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0); }
+    }
+
+    .stars {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: url('https://www.transparenttextures.com/patterns/stardust.png');
+      z-index: -1;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: rgba(30,34,79,0.8);
+      border-radius: 15px;
+      padding: 20px;
+      margin: 10px;
+      width: 230px;
+      box-shadow: 0 0 15px rgba(0,255,255,0.5);
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 25px cyan;
+    }
+
+    button {
+      background: linear-gradient(45deg, #00c6ff, #0072ff);
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+    }
+
+    form {
+      margin-top: 30px;
+      background: rgba(30,34,79,0.9);
+      padding: 20px;
+      border-radius: 15px;
+      display: inline-block;
+      box-shadow: 0 0 20px cyan;
+    }
+
+    input, select {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin: 5px;
+      width: 200px;
+    }
+
+    .selected {
+      margin-top: 20px;
+      font-size: 20px;
+      color: #00ffff;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-size: 20px;
+      color: #00ffcc;
+    }
+
+    .rocket {
+      position: fixed;
+      bottom: 0;
+      right: 20px;
+      font-size: 40px;
+      animation: launch 5s infinite;
+    }
+
+    @keyframes launch {
+      0% { bottom: 0; }
+      50% { bottom: 200px; }
+      100% { bottom: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<div id="app">
+
+  <h1>🚀 Relecloud — Подорож на Місяць</h1>
+
+  <img class="moon" :src="image">
+
+  <div class="container">
+    <div v-for="offer in offers" :key="offer.id" class="card">
+      <h3>{{ offer.name }}</h3>
+      <p>💰 {{ offer.price }}$</p>
+      <button @click="selectOffer(offer)">Обрати</button>
+    </div>
+  </div>
+
+  <div v-if="selectedOffer" class="selected">
+    ✨ Обрано: {{ selectedOffer.name }} — {{ selectedOffer.price }}$
+  </div>
+
+  <form @submit.prevent="book">
+    <h2>📋 Бронювання</h2>
+
+    <input v-model="name" placeholder="Ваше ім'я" required><br>
+
+    <select v-model="selectedId">
+      <option disabled value="">Оберіть тур</option>
+      <option v-for="offer in offers" :value="offer.id">
+        {{ offer.name }}
+      </option>
+    </select><br>
+
+    <button type="submit">Забронювати</button>
+  </form>
+
+  <div v-if="message" class="message">
+    {{ message }}
+  </div>
+
+</div>
+
+<div class="rocket">🚀</div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      image: 'https://upload.wikimedia.org/wikipedia/commons/e/e1/FullMoon2010.jpg',
+      offers: [
+        { id: 1, name: "🌑 Економ", price: 50000 },
+        { id: 2, name: "🌕 VIP", price: 150000 },
+        { id: 3, name: "🚀 Люкс", price: 300000 }
+      ],
+      selectedOffer: null,
+      selectedId: '',
+      name: '',
+      message: ''
+    }
+  },
+  methods: {
+    selectOffer(offer) {
+      this.selectedOffer = offer;
+    },
+    book() {
+      const offer = this.offers.find(o => o.id == this.selectedId);
+      this.message = `✅ ${this.name}, ви забронювали "${offer.name}"`;
+    }
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>
